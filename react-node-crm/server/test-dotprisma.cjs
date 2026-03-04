@@ -1,0 +1,9 @@
+const { PrismaClient } = require('./node_modules/.prisma/client');
+
+console.log('Attempting to instantiate PrismaClient from .prisma folder...');
+try {
+    const prisma = new PrismaClient();
+    console.log('Success');
+} catch (e) {
+    console.log('Error:', e.message);
+}

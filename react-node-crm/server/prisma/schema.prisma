@@ -1,0 +1,205 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(SALES)
+  tenantId  String?  @map("tenant_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  
+  leads           Lead[]
+  contacts        Contact[]
+  assignedTickets Ticket[] @relation("AssignedTickets")
+  createdTickets  Ticket[] @relation("CreatedTickets")
+  activities      Activity[]
+  sentEmails      Email[]
+  notes           Note[]
+  notifications   Notification[]
+
+  @@map("users")
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  title       String
+  message     String
+  type        String   // INFO, WARNING, SUCCESS, ERROR
+  read        Boolean  @default(false)
+  link        String?  // Optional link to related entity
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@map("notifications")
+}
+
+model Email {
+  id          String   @id @default(uuid())
+  tenantId    String?  @map("tenant_id")
+  subject     String
+  body        String   @db.Text
+  sentTo      String   @map("sent_to")
+  sentById    String   @map("sent_by_id")
+  entityType  String?  @map("entity_type")
+  entityId    String?  @map("entity_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  sender      User     @relation(fields: [sentById], references: [id])
+
+  @@map("emails")
+}
+
+model EmailTemplate {
+  id          String   @id @default(uuid())
+  tenantId    String?  @map("tenant_id")
+  name        String
+  subject     String
+  body        String   @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("email_templates")
+}
+
+model Note {
+  id          String   @id @default(uuid())
+  content     String   @db.Text
+  userId      String   @map("user_id")
+  entityType  String   @map("entity_type") // LEAD, CONTACT, TICKET
+  entityId    String   @map("entity_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@map("notes")
+}
+
+model Activity {
+  id          String   @id @default(uuid())
+  tenantId    String?  @map("tenant_id")
+  userId      String   @map("user_id")
+  entityType  String   @map("entity_type") // LEAD, CONTACT, OPPORTUNITY, TICKET
+  entityId    String   @map("entity_id")
+  action      String   // CREATE, UPDATE, DELETE, STATUS_CHANGE
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@map("activities")
+}
+
+model Contact {
+  id        String   @id @default(uuid())
+  tenantId  String?  @map("tenant_id")
+  name      String
+  email     String?
+  phone     String?
+  jobTitle  String?  @map("job_title")
+  ownerId   String?  @map("owner_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  owner     User?    @relation(fields: [ownerId], references: [id])
+
+  @@map("contacts")
+}
+
+model Lead {
+  id        String   @id @default(uuid())
+  tenantId  String?  @map("tenant_id")
+  name      String
+  email     String?
+  phone     String?
+  status    LeadStatus @default(NEW)
+  ownerId   String?  @map("owner_id")
+  source    String?
+  value     Decimal?
+  score     Int?     @default(0) // AI Lead Score
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  owner     User?    @relation(fields: [ownerId], references: [id])
+  opportunities Opportunity[]
+
+  @@map("leads")
+}
+
+model Opportunity {
+  id                String   @id @default(uuid())
+  leadId            String   @map("lead_id") // Relation to Lead
+  stage             String
+  estimatedCloseDate DateTime? @map("estimated_close_date")
+  amount            Decimal?
+  probability       Int?
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  lead              Lead     @relation(fields: [leadId], references: [id])
+
+  @@map("opportunities")
+}
+
+model Ticket {
+  id          String   @id @default(uuid())
+  tenantId    String?  @map("tenant_id")
+  title       String
+  description String?
+  status      TicketStatus @default(OPEN)
+  priority    TicketPriority @default(MEDIUM)
+  assignedTo  String?  @map("assigned_to")
+  createdById String?  @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  assignee    User?    @relation("AssignedTickets", fields: [assignedTo], references: [id])
+  createdBy   User?    @relation("CreatedTickets", fields: [createdById], references: [id])
+
+  @@map("tickets")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  SALES
+  SUPPORT
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  LOST
+  WON
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+}

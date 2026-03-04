@@ -1,0 +1,6 @@
+{
+  "name": "PrismaClientInitializationError",
+  "message": "`PrismaClient` needs to be constructed with a non-empty, valid `PrismaClientOptions`:\n\n```\nnew PrismaClient({\n  ...\n})\n```\n\nor\n\n```\nconstructor() {\n  super({ ... });\n}\n```\n          ",
+  "stack": "PrismaClientInitializationError: `PrismaClient` needs to be constructed with a non-empty, valid `PrismaClientOptions`:\n\n```\nnew PrismaClient({\n  ...\n})\n```\n\nor\n\n```\nconstructor() {\n  super({ ... });\n}\n```\n          \n    at new t (C:\\Users\\TKamz\\.gemini\\antigravity\\scratch\\react-node-crm\\server\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:259:15)\n    at <anonymous> (C:\\Users\\TKamz\\.gemini\\antigravity\\scratch\\react-node-crm\\server\\capture-error.ts:6:20)\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:647:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)",
+  "clientVersion": "7.3.0"
+}
